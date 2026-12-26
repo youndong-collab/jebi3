@@ -1,0 +1,16 @@
+{
+  "name": "제비호3",
+  "short_name": "제비호3",
+  "description": "새끼 제비를 찾아 물길 따라 바다까지 날아가는 3D 슈팅",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1230",
+  "theme_color": "#0b1230",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

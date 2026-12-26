@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>제비호3</title>
+<meta name="description" content="새끼 제비를 찾아 물길 따라 바다까지 날아가는 3D 슈팅">
+<meta name="apple-mobile-web-app-title" content="제비호3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b1230;color:#fff6e6;overflow:hidden;overscroll-behavior:none;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 12px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 14px);text-shadow:0 1px 2px #041028,0 0 8px #041028d0;transition:opacity .4s}
+#hud.off{opacity:0}
+#score{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#ships{display:flex;gap:5px;margin-top:8px;height:15px}#ships svg{width:19px;height:15px;fill:#8fe9ff}#ships b{font-size:13px;line-height:15px;color:#ffe2a4;margin-left:3px}
+#arm{margin-top:9px;font-size:13px;font-weight:700;color:#ffe2a4;display:grid;gap:5px}#arm div{display:flex;align-items:center;gap:7px}#arm em{font-style:normal;font-variant-numeric:tabular-nums;color:#fff6e6}#arm em.low{color:#ff8a70}
+.pip{display:inline-flex;gap:2px}.pip u{width:9px;height:7px;border-radius:2px;background:#04102890;box-shadow:inset 0 0 0 1px #ffffff40}.pip u.f{background:var(--c);box-shadow:none}
+#toast{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 15%);text-align:center;font-size:15px;font-weight:700;color:#fff6e6;opacity:0;transition:opacity .25s}#toast.on{opacity:1}
+#tag{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;font-weight:800;opacity:0;transition:opacity .2s}#tag.on{opacity:1}
+#warn{position:absolute;left:0;right:0;top:32%;padding:16px 12px 18px;text-align:center;opacity:0;transition:opacity .3s;background:linear-gradient(90deg,#0000,#7a0c1ab0 25%,#7a0c1ab0 75%,#0000);display:grid;gap:4px;justify-items:center}#warn.on{opacity:1}#warn b{font-size:14px;letter-spacing:.5em;text-indent:.5em;color:#ffb0a0;animation:wb .55s ease-in-out infinite alternate}#warn span{font-size:clamp(30px,8vmin,54px);font-weight:900;line-height:1.15}#warn small{font-size:15px;font-weight:600;color:#ffe2a4}
+#warn.win{top:16%;background:linear-gradient(90deg,#0000,#0e2a68b0 25%,#0e2a68b0 75%,#0000)}#warn.win b{color:#9feaff;animation:none;letter-spacing:.3em}@keyframes wb{to{opacity:.35}}
+#dev{position:fixed;right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:min(430px,calc(100vw - 20px));padding:10px;border-radius:14px;background:#07102ad0;display:grid;gap:7px;font-size:13px}#dev .r{display:flex;gap:5px;align-items:center}#dev .r>*{flex:1;min-width:0}#dev .r:first-child b{flex:1.4;font-size:14px;white-space:nowrap}#dev i{font-style:normal;font-weight:800;color:#ffc648;font-variant-numeric:tabular-nums}#dev small{color:#dfeaffb8}
+#dev button,#dev select{height:36px;padding:0 4px;border-radius:9px;border:1px solid #ffffff30;background:#132658;color:#fff6e6;font:600 13px/1 inherit;font-family:inherit;touch-action:manipulation}#dev button.on{background:#ffc648;color:#2a1204;border-color:#ffe6a0}
+#fps{position:absolute;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(env(safe-area-inset-bottom) + 10px);font-size:12px;color:#dfeaffb8;font-variant-numeric:tabular-nums}
+#boss{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translateX(-50%);width:min(44vw,420px);text-align:center;font-size:13px;font-weight:700;opacity:0;transition:opacity .4s}#boss.on{opacity:1}
+#boss i{display:block;height:6px;margin-top:6px;background:#04102880;border-radius:3px;overflow:hidden}#boss b{display:block;height:100%;width:100%;background:#ff5a48;transform-origin:left}
+#msg{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(24px,6vmin,46px);font-weight:800;letter-spacing:.04em;opacity:0;transition:opacity .35s}#msg.on{opacity:1}#msg small{display:block;margin-top:.5em;font-size:.45em;font-weight:600;letter-spacing:0;color:#ffe2a4}
+#pb{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 10px);width:46px;height:46px;border:0;border-radius:14px;background:#0a183870;color:#fff6e6;font:700 14px/1 sans-serif;touch-action:manipulation}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 22px calc(env(safe-area-inset-bottom) + 24px);background:#07102a99;font-size:16px;line-height:1.55;overflow:auto}
+#ui .nx{font-size:14px;line-height:1.5;opacity:.9}@media(max-height:700px) and (max-aspect-ratio:1/1){#ui.title .sub{display:none}}
+#ui.title{justify-content:flex-end;background:linear-gradient(#0000 58%,#060c24b8)}
+#ui h2{margin:0;font-size:30px;line-height:1.25}#ui p{margin:0;max-width:32em}#ui .sub{color:#ffe2a4;font-size:18px;font-weight:600}
+#ui .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#ui button{font:600 15px/1.2 inherit;font-family:inherit;color:#fff6e6;background:#0c1c46b0;border:1px solid #ffffff38;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer;touch-action:manipulation}
+#ui button.go{font-size:20px;font-weight:800;color:#2a1204;background:#ffc648;border-color:#ffe6a0;padding:15px 44px}
+#ui button:hover{border-color:#ffe6a0}button:focus-visible{outline:3px solid #8fe9ff;outline-offset:2px}
+/* 제목 : logo.webp 한 장에 날개, 글자, 숫자, 빛이 스칠 자리가 세로로 들어 있다 */
+#logo{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 2.5vh);transform:translateX(-50%);width:min(97vw,82vh,780px);aspect-ratio:1640/830;pointer-events:none}
+#logo>*{position:absolute;inset:0;opacity:0}#logo i{background:url(logo.webp) 0 0/100% 400%}#logo .n{background-position:0 33.333%}#logo .t{background-position:0 66.667%}
+#logo .g,#logo .f{-webkit-mask:url(logo.webp) 0 100%/100% 400%;mask:url(logo.webp) 0 100%/100% 400%;overflow:hidden}#logo .f{background:#fff8e0}
+#logo .g::after{content:"";position:absolute;inset:-10% 0;background:linear-gradient(105deg,#fff0 41%,#fff6d0a0 47%,#fffffff0 50%,#fff6d0a0 53%,#fff0 59%);transform:translateX(-75%)}
+#logo s{inset:auto;left:var(--x);top:var(--y);width:9%;aspect-ratio:1;margin:-4.5% 0 0 -4.5%;background:radial-gradient(#fff,#fff2b8 55%,#ffd76a);clip-path:polygon(50% 0,54% 46%,100% 50%,54% 54%,50% 100%,46% 54%,0 50%,46% 46%)}
+#logo.on .w{opacity:1;transform-origin:49% 42%;animation:lw .75s cubic-bezier(.2,1.5,.4,1) backwards,lb 5s ease-in-out 1s infinite}
+#logo.on .n{opacity:1;transform-origin:45% 62%;animation:ln .42s cubic-bezier(.3,0,.2,1) .4s backwards}
+#logo.on .t{opacity:1;transform-origin:84% 55%;animation:lt .4s cubic-bezier(.3,0,.2,1) .8s backwards}
+#logo.on .f{animation:lf .7s ease-out 1.14s}#logo.on .g{opacity:1}#logo.on .g::after{animation:lg 6s ease-in-out 1.7s infinite}#logo.on s{animation:ls 6s ease-in-out var(--d) infinite}
+@keyframes lw{from{opacity:0;transform:translateY(16%) scale(.35,.5)}}@keyframes lb{50%{transform:translateY(-1.2%) scale(1.012,1.03)}}
+@keyframes ln{from{opacity:0;transform:scale(1.7)}}@keyframes lt{from{opacity:0;transform:translate(14%,-22%) scale(2.1) rotate(9deg)}}
+@keyframes lf{from{opacity:.95}to{opacity:0}}@keyframes lg{0%{transform:translateX(-75%)}22%,to{transform:translateX(75%)}}@keyframes ls{0%,16%,to{opacity:0;transform:scale(.2) rotate(-30deg)}7%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#logo.on>*,#logo.on .g::after{animation:none}}
+@media(max-height:480px){#ui.title{flex-direction:row;align-items:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}#ui.title .sub{display:none}#ui.title button.go{padding:12px 34px}}
+/* 엔딩 : 자막, 건너뛰기, 기록. #fade는 앞 장면의 마지막 그림이 스러지며 다음 장면으로 이어지게 하는 판이다 */
+#fade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}#fade.melt{transition:opacity 1.15s ease-in-out}
+#end{position:fixed;inset:0;pointer-events:none;text-align:center;text-shadow:0 1px 3px #041028,0 0 14px #041028}#cap{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 9%);margin:0;padding:0 24px;font-size:clamp(20px,5vmin,34px);font-weight:700;line-height:1.55;opacity:0;transition:opacity .9s}#cap.on{opacity:1}#skip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 3.5%);font-size:15px;opacity:0;transition:opacity .3s}#skip.on{opacity:.9}
+#ui.fin{justify-content:flex-end;background:linear-gradient(#0000 38%,#060c24c8 62%);animation:fin 1.4s}@keyframes fin{from{opacity:0}}#ui.fin h2{font-size:44px;letter-spacing:.1em;text-indent:.1em;text-shadow:0 2px 12px #041028}#ui dl{margin:2px 0 6px;display:grid;gap:5px;width:min(300px,80vw)}#ui dl div{display:flex;justify-content:space-between;gap:16px}#ui dt{color:#ffe2a4;font-weight:600}#ui dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+@media(min-aspect-ratio:1/1){#cap{bottom:calc(env(safe-area-inset-bottom) + 8%)}#cap br{display:none}#skip{bottom:calc(env(safe-area-inset-bottom) + 2.5%)}#ui.fin{justify-content:center;padding-left:56vw;background:linear-gradient(90deg,#0000 42%,#060c24c0 74%)}}@media(max-height:740px) and (max-aspect-ratio:1/1){#ui.fin{gap:7px;font-size:14px}#ui.fin h2{font-size:32px}#ui.fin .sub{margin:0}#ui dl{gap:1px;margin:0}#ui.fin button.go{padding:11px 34px}}@media(max-height:480px){#ui.fin{gap:6px;font-size:14px}#ui.fin h2{font-size:28px}#ui dl{gap:0}#ui.fin button.go{padding:9px 30px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<canvas id="fade" width="2" height="2" hidden></canvas>
+<div id="logo" hidden role="img" aria-label="제비호 3"><i class="w"></i><i class="n"></i><i class="t"></i><b class="f"></b><b class="g"></b><s style="--x:9%;--y:46.5%;--d:1.8s"></s><s style="--x:85.5%;--y:30%;--d:2.9s"></s><s style="--x:48.6%;--y:9%;--d:4.6s"></s></div>
+<div id="hud" class="off"><div id="score">0</div><div id="ships"></div><div id="arm"></div><div id="boss"><span></span><i><b></b></i></div><div id="msg" role="status"></div><div id="toast" role="status"></div><div id="tag"></div><div id="warn"></div><div id="fps"></div></div>
+<button id="pb" type="button" hidden aria-label="일시정지">❚❚</button>
+<div id="dev" hidden></div>
+<div id="end" hidden><p id="cap" role="status"></p><small id="skip">한 번 더 누르면 건너뜁니다</small></div>
+<div id="ui"><p>제비호를 준비하고 있습니다…</p></div>
+<script src="js/gl.js?v=20b854f3b1"></script>
+<script src="js/models.js?v=add67fcdbb"></script>
+<script src="js/ships.js?v=3944454e96"></script>
+<script src="js/audio.js?v=9e9e4a1928"></script>
+<script src="js/weapons.js?v=52968e097d"></script>
+<script src="js/stage.js?v=21dd67a7fc"></script>
+<script src="js/valley.js?v=cf91f17388"></script>
+<script src="js/market.js?v=bab7f4b296"></script>
+<script src="js/marsh.js?v=20b2034f1c"></script>
+<script src="js/coast.js?v=feb8d9a604"></script>
+<script src="js/stageone.js?v=f3736aacb6"></script>
+<script src="js/stagetwo.js?v=8b8897736f"></script>
+<script src="js/stagethree.js?v=16d0b472c8"></script>
+<script src="js/stagefour.js?v=f1dd68a887"></script>
+<script src="js/cue.js?v=11643ec2ee"></script>
+<script src="js/ending.js?v=1149ccd0ef"></script>
+<script src="js/dev.js?v=047214213e"></script>
+<script src="js/game.js?v=2b1eba265e"></script>
+</body>
+</html>
