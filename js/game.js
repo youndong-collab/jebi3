@@ -1,5 +1,5 @@
 'use strict';
-/* 제비호3 본체 : 화면과 카메라, 풍경, 효과, 한 걸음의 순서, 계기와 창. 무기는 weapons.js, 규칙은 stage.js, 적과 보스는 stageone.js, stagetwo.js, stagethree.js, stagefour.js, 풍경은 valley.js, market.js, marsh.js, coast.js, 탄의 거리 표시는 cue.js, 시험장은 dev.js */
+/* 제비호3D 본체 : 화면과 카메라, 풍경, 효과, 한 걸음의 순서, 계기와 창. 무기는 weapons.js, 규칙은 stage.js, 적과 보스는 stageone.js, stagetwo.js, stagethree.js, stagefour.js, 풍경은 valley.js, market.js, marsh.js, coast.js, 탄의 거리 표시는 cue.js, 시험장은 dev.js */
 const $=id=>document.getElementById(id),cv=$('c'),ui=$('ui'),TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const load=(k,d)=>{try{return localStorage.getItem('jebi3-'+k)??d}catch{return d}},save=(k,v)=>{try{localStorage.setItem('jebi3-'+k,v)}catch{}};
 const CLOUD=-6,RAD=Math.PI/180;
